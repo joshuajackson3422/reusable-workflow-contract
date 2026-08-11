@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+      - name: CLI help
+        run: node dist/cli.js --help
+
+      - name: Fixture demo (clean)
+        run: node dist/cli.js --root fixtures/clean
+
+      - name: Fixture demo (violating)
+        continue-on-error: true
+        id: violating
+        run: node dist/cli.js --root fixtures/violating
+
+      - name: Assert violating fixture fails
+        shell: bash
+        run: |
+          if [ "${{ steps.violating.outcome }}" = "success" ]; then
+            echo "Expected violating fixture to exit non-zero" >&2
+            exit 1
+          fi
+          echo "Violating fixture failed as expected"

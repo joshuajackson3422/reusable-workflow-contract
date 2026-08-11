@@ -1,0 +1,46 @@
+name: Reusable Workflow Contract
+description: Validate caller with: keys against same-repo workflow_call inputs
+author: reusable-workflow-contract
+
+inputs:
+  root:
+    description: Repository root containing .github/workflows
+    required: false
+    default: ${{ github.workspace }}
+  report:
+    description: Optional path to write a markdown report
+    required: false
+    default: contract-report.md
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - name: Install reusable-workflow-contract
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci
+        npm run build
+
+    - name: Run reusable workflow contract check
+      shell: bash
+      working-directory: ${{ inputs.root }}
+      env:
+        INPUT_REPORT: ${{ inputs.report }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        ARGS=(--root "$(pwd)")
+        if [ -n "${INPUT_REPORT}" ]; then
+          ARGS+=(--report "${INPUT_REPORT}")
+        fi
+        node "${ACTION_PATH}/dist/cli.js" "${ARGS[@]}"
+
+branding:
+  icon: check-circle
+  color: green

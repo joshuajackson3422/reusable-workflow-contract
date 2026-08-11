@@ -1,0 +1,11 @@
+name: Call deploy (missing required only)
+
+on:
+  push:
+
+jobs:
+  staging:
+    uses: ./.github/workflows/reusable-deploy.yml
+    with:
+      environment: staging
+      # notify required but omitted

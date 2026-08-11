@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+*.sarif
+.tmp/
+.nyc_output/
+*.tsbuildinfo
+contract-report.md
+
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+Thumbs.db

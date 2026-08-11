@@ -1,0 +1,13 @@
+name: Call deploy (violating)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  production:
+    uses: ./.github/workflows/reusable-deploy.yml
+    with:
+      # missing required: environment
+      region: eu-west-1
+      # unknown key
+      cluster_name: prod-a

@@ -1,0 +1,21 @@
+name: Deploy reusable
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: Target environment name
+        required: true
+        type: string
+      region:
+        description: Cloud region
+        required: false
+        type: string
+        default: us-east-1
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Echo contract
+        run: echo "env=${{ inputs.environment }}"

@@ -1,0 +1,12 @@
+name: Call deploy (clean)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  production:
+    uses: ./.github/workflows/reusable-deploy.yml
+    with:
+      environment: production
+      region: eu-west-1
+      dry_run: false
